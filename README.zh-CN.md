@@ -44,6 +44,8 @@ python -m venv .venv
 
 ## 契约速查
 
+[设备通信时序](https://github.com/psygames-lab/psybridge/blob/main/README.zh-CN.md#服务架构)
+
 `contract.json` 默认验证 WebSocket 消息。通过 `#/$defs/<name>` 引用其中的文件契约。
 
 | 定义 | 文件或边界 |

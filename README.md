@@ -66,6 +66,8 @@ Use `--driver loop` for a serial software loop or `--driver lsl` to compare the 
 
 ### Session lifecycle
 
+[Device session diagram](https://github.com/psygames-lab/psybridge#how-a-session-works)
+
 1. Pair with `hello`, request a driver and recording options with `session.open`, then wait for `session.ready` before presenting the task. The client uses `clock.ping` and `clock.pong` to collect clock observations.
 2. Identify events within the session and requests within the connection. Different events may share a code. Repeating a marker request with identical content and ID returns its existing status.
 3. Expect `marker.request → marker.accepted → marker.result` or `marker.rejected`. Each client limits pending requests to 256. The service queues up to 256 markers. A local queue rejection produces `local.rejected` without sending a request. Failures, rejections, pending requests, missing sources and interruptions fail verification. Clients do not resend automatically.
