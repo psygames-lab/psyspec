@@ -1,32 +1,44 @@
 # PsySpec
 
-[架构与模块边界](https://github.com/psygames-lab/.github/blob/main/profile/README.md#系统架构) · [JSON Schema](contract.json) · [示例码表](examples/marker_config.json) · [独立审查记录](REVIEW.md)
+[简体中文](README.zh-CN.md) · [PsyGames Lab](https://github.com/psygames-lab) · [Architecture](https://github.com/psygames-lab/.github/blob/main/profile/README.md#architecture) · [JSON Schema](contract.json) · [Marker rules](examples/marker_config.json) · [Review notes](REVIEW.md)
 
-文件格式 `0.2.0`，通信协议 `0.1`。PsySpec 提供契约和离线核对命令。两个 SDK 和设备服务在运行时各自独立，验证工具在会话结束后读取文件。
+PsySpec defines file format `0.2.0` and WebSocket protocol `0.1`. The SDKs and Bridge run independently. Check the saved files after a session or run the same task in both engines to compare results.
 
-## 第一次使用
+## Check a session
 
-1. **只采行为**　打开 [PsyGodot](https://github.com/psygames-lab/psygodot) 的 Node 示例，或运行 [PsyWeb](https://github.com/psygames-lab/psyweb) 的本地网页。Web 示例不需要 npm。纯行为任务直接跳至第 3 步保存数据，无需配对。
-2. **增加设备**　按 [PsyBridge](https://github.com/psygames-lab/psybridge) 启动服务。使用默认 mock，复制控制台配对码。在 Godot 校准场景按 F5 或在网页选择 mock，粘贴配对码。两个客户端按先后顺序使用同一服务。配对码仅在本次服务运行中有效。
-3. **保存并核对**　Web 点击结束，再保存到目录。Godot 点击打开本局数据目录。找到 Bridge 控制台打印的同名目录，在本仓库执行以下命令，将两处路径改为实际会话目录。输出的 `codes` 应与任务一致。Godot 校准应为 241、五个 243、242。网页点击命中、未命中、命中时应为 241、17、17、242。纯行为局没有 codes，省略 `--bridge`。
+1. Run the [PsyWeb demo](https://github.com/psygames-lab/psyweb#try-the-demo) or [Godot example](https://github.com/psygames-lab/psygodot#record-a-session). For behavioral data alone, skip pairing.
+2. For device sessions, start [PsyBridge](https://github.com/psygames-lab/psybridge) with `mock`. Enter the pairing code in the web demo or Godot calibration scene. Use one client at a time.
+3. End the session. In Chrome select **Save to folder**. In the calibration scene select **Open session folder**. Match this folder to the one printed after `Active` by Bridge.
 
-```powershell
+From this repository, replace the paths with the two session directories.
+
+```sh
 python -m pip install -r requirements.txt
-python check.py "SDK会话目录" --bridge "Bridge会话目录"
+python check.py "SDK_SESSION_DIR" --bridge "BRIDGE_SESSION_DIR"
 ```
 
-### 如何处理未通过的会话
+Omit `--bridge` and its path if the files share one directory or the run used no equipment. For the web demo, append `--rules examples/marker_config.json` to check the catalog and marker assignments.
 
-| 操作或检查结果 | 下一步 |
+| Run | Expected `codes` |
 |---|---|
-| 找不到 `bridge.json` | `--bridge` 后指定控制台中 Active 打印的完整目录，末级是本局 ID。网页逐文件下载时，把同一局的四个文件放在一起，保留原文件名 |
-| `Incomplete recording` | 查看清单的 `recording`。Web 有丢样时检查采样回调与控制台警告。Godot 有写入错误时检查存储目录和剩余空间 |
-| `Incomplete session` 或 `Interrupted or pending` | 对照清单 `transport.reason` 和服务端 `bridge.json` 的 `reason`。例如 `obs_paused` 表示只录到了部分内容 |
-| 两端标记数量、顺序或来源不同 | 先核对两个目录的会话 ID。保留原始文件，不要重放触发码。解决连接或设备问题后另开一局校准 |
+| Behavior only | Field absent |
+| Web demo with mock, Hit → Miss → Hit | `241, 17, 17, 242` |
+| Godot calibration with mock | `241, 243, 243, 243, 243, 243, 242` |
 
-## 在四个并列仓库上验证
+Exit status 0 indicates that the software records agree. Physical synchronization requires separate measurements.
 
-从 `psyspec/` 运行以下命令。需要 Python 3.11+、Godot 4.6.2 及 Chrome。使用环境变量 `GODOT_PATH` 或 `--godot` 指向 Godot 可执行文件。
+### Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Missing `bridge.json` | Point `--bridge` to the directory ending in the session ID. If downloading individual SDK files, keep the original names and group one run per folder. |
+| `Incomplete recording` | Inspect `recording` in the manifest. Check browser sampling errors or Godot output permissions and disk space. |
+| `Incomplete session` or `Interrupted or pending` | Compare `transport.reason` with `reason` in `bridge.json`. For example, `obs_paused` means only part of the run was recorded. |
+| Different marker counts, order or sources | Check the session IDs. Preserve both logs, resolve the connection or driver error and recalibrate in a new session. Never replay the original markers. |
+
+## Verify both SDKs
+
+Clone `psyspec`, `psygodot`, `psyweb` and `psybridge` into sibling directories. Use Python 3.11+, Chrome and Godot 4.6.2. Set `GODOT_PATH` or pass `--godot` with the executable path. Run these PowerShell commands in `psyspec/`. On macOS or Linux, substitute `.venv/bin/python` for `.\.venv\Scripts\python`.
 
 ```powershell
 python -m venv .venv
@@ -34,22 +46,25 @@ python -m venv .venv
 .\.venv\Scripts\python verify_clients.py --output output/first
 ```
 
-验证程序在两个临时回环端口启动 Bridge 和本地网页，驱动真实 Godot 与 Chrome。两个客户端执行同一组分段、探测、命中和未命中事件，逐行核对非时间字段，并核对两侧的标记轨迹。预期每局 18 条事件，研究码依次为 `241,17,17,243,242`。输出路径使用新目录，省略时自动采用临时目录。可选 `--driver loop` 或 `--driver lsl`。LSL 模式会建立单独的接收端，逐局实收并比较五个码值。
+Use a fresh output directory or omit `--output` for temporary files. The verifier runs a local service and web server on temporary ports, then drives Godot and Chrome through the same blocks, probes and responses. It compares event order, non-time fields, source references and marker logs. Expect 18 events and `241, 17, 17, 243, 242` in each run.
 
-只核对现有文件时安装 `requirements.txt`，用 `python check.py SDK_SESSION_DIR --bridge BRIDGE_SESSION_DIR`。两端文件已在同一目录，或只有行为数据时省略 `--bridge`。退出状态 0 表示通过软件一致性检查。不能据此声称物理同步精度。可附 `--rules examples/marker_config.json` 核对码表身份及已打标事件的规则、标签和数值。
+Use `--driver loop` for a serial software loop or `--driver lsl` to compare the five markers against a separate LSL receiver.
 
-## 契约速查
+## Protocol
 
-`contract.json` 默认验证 WebSocket 消息。通过 `#/$defs/<name>` 引用其中的文件契约。
+[contract.json](contract.json) validates WebSocket messages by default. Reference individual definitions with `#/$defs/<name>`.
 
-| 定义 | 文件或边界 |
+| Definition | Meaning |
 |---|---|
-| event、manifest | SDK 的 `<sid>_raw_events.jsonl` 与 `<sid>_session_manifest.json`。同一目录只放一局。事件时间为单调整数微秒，局内时间等于源时间减清单起点 |
-| marker_config | 游戏给 SDK 的匹配规则。只调用显式打标接口时匹配。点号只遍历嵌套 JSON 对象的自有字段，不索引数组。布尔和数字不混用。声光会话保留 241、242、243 供开始、结束、检查 |
-| message | `ws://127.0.0.1:18761/v1`，每条消息一个 JSON 对象，服务上限 16 KiB。两端分别写 `marker_requests.jsonl` 与 `markers.jsonl`，不记录握手凭据 |
-| clock_pair | SDK 的 `clock_pairs.jsonl`。t0、t3 属于 SDK，t1、t2 属于 Bridge。每局首尾及中间每五秒采样，不直接相减不同时钟的数值 |
-| bridge | 服务端 `bridge.json`。行为完整性、传输、录像与设备实收分别判断 |
+| `event`, `manifest` | `<sid>_raw_events.jsonl` and `<sid>_session_manifest.json`. Use one session per directory. Source timestamps are nondecreasing integer microseconds. Subtract the manifest origin to get elapsed time. |
+| `marker_config` | Explicit marker calls match rules against the event and its payload. Dotted paths traverse an object's own keys. Array indexing is unsupported. Booleans and numbers are distinct. With pulses, reserve 241 for start, 242 for end and 243 for checks. |
+| `message` | One JSON object per message at `ws://127.0.0.1:18761/v1`, up to 16 KiB. SDK and service write `marker_requests.jsonl` and `markers.jsonl` respectively. Pairing credentials stay out of both logs. |
+| `clock_pair` | In `clock_pairs.jsonl`, t0 and t3 use the SDK clock, t1 and t2 the Bridge clock. The SDK requests observations at both ends and every five seconds. Align the clocks before comparing timestamps. |
+| `bridge` | `bridge.json` summarizes device output and recording. Assess behavioral completeness, transport, recording and acquisition separately. |
 
-先用 `hello` 配对，再用 `session.open` 指定设备和录制要求，收到 `session.ready` 才启用游戏。发送端与服务各限制 256 个未决或排队项。事件 ID 在一局内唯一，协议请求 ID 在连接内唯一。重复请求只返回已有状态，重复码对应不同事件。每个有效请求经历 `marker.request → marker.accepted → marker.result`，或直接收到 `marker.rejected`。本地排队失败记录为 `local.rejected`，不进入网络。拒绝、失败、未决、缺源、会话中断均使整局核对失败。没有自动重发。
+### Session lifecycle
 
-结束时先停止输入和帧采样，依次结束 probe、episode 和 block，再记录结束锚点并发送 `session.close`。Bridge 按顺序结清、释放设备、归档录像后回复 `session.closed`。客户端收到终态后关闭连接。无 Bridge 的显式模拟行只代表 SDK 观测。LSL 和串口输出属于驱动层证据。
+1. Pair with `hello`, request a driver and recording options with `session.open`, then wait for `session.ready` before presenting the task. The client uses `clock.ping` and `clock.pong` to collect clock observations.
+2. Identify events within the session and requests within the connection. Different events may share a code. Repeating a marker request with identical content and ID returns its existing status.
+3. Expect `marker.request → marker.accepted → marker.result` or `marker.rejected`. Each client limits pending requests to 256. The service queues up to 256 markers. A local queue rejection produces `local.rejected` without sending a request. Failures, rejections, pending requests, missing sources and interruptions fail verification. Clients do not resend automatically.
+4. Stop input and frame sampling, close open probes, episodes and blocks, emit the closing anchor if enabled and send `session.close`. Bridge drains its queue, releases devices, archives any recording and replies with `session.closed`. The client closes the connection.
