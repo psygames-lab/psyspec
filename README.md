@@ -1,13 +1,13 @@
 # PsySpec
 
-[架构与模块边界](ARCHITECTURE.md) · [JSON Schema](contract.json) · [示例码表](examples/marker_config.json) · [独立审查记录](REVIEW.md)
+[架构与模块边界](https://github.com/psygames-lab/.github/blob/main/profile/README.md#系统架构) · [JSON Schema](contract.json) · [示例码表](examples/marker_config.json) · [独立审查记录](REVIEW.md)
 
-文件格式 `0.2.0`，通信协议 `0.1`。各模块运行时互不导入。PsySpec 提供契约和离线核对命令。当前交付覆盖两个 SDK、设备服务和规范。历史架构草案中的兼容方案、游戏迁移和离线分析工具不属于这次实现。
+文件格式 `0.2.0`，通信协议 `0.1`。PsySpec 提供契约和离线核对命令。两个 SDK 和设备服务在运行时各自独立，验证工具在会话结束后读取文件。
 
 ## 第一次使用
 
-1. **只采行为**　打开 [PsyGodot](../psygodot/README.md) 的 Node 示例，或运行 [PsyWeb](../psyweb/README.md) 的本地网页。Web 示例不需要 npm。纯行为任务直接进入下一步保存数据，无需配对。
-2. **增加设备**　按 [PsyBridge](../psybridge/README.md) 启动服务。使用默认 mock，复制控制台配对码。在 Godot 校准场景按 F5 或在网页选择 mock，粘贴配对码。两个客户端按先后顺序使用同一服务。配对码仅在本次服务运行中有效。
+1. **只采行为**　打开 [PsyGodot](https://github.com/psygames-lab/psygodot) 的 Node 示例，或运行 [PsyWeb](https://github.com/psygames-lab/psyweb) 的本地网页。Web 示例不需要 npm。纯行为任务直接跳至第 3 步保存数据，无需配对。
+2. **增加设备**　按 [PsyBridge](https://github.com/psygames-lab/psybridge) 启动服务。使用默认 mock，复制控制台配对码。在 Godot 校准场景按 F5 或在网页选择 mock，粘贴配对码。两个客户端按先后顺序使用同一服务。配对码仅在本次服务运行中有效。
 3. **保存并核对**　Web 点击结束，再保存到目录。Godot 点击打开本局数据目录。找到 Bridge 控制台打印的同名目录，在本仓库执行以下命令，将两处路径改为实际会话目录。输出的 `codes` 应与任务一致。Godot 校准应为 241、五个 243、242。网页点击命中、未命中、命中时应为 241、17、17、242。纯行为局没有 codes，省略 `--bridge`。
 
 ```powershell
@@ -53,14 +53,3 @@ python -m venv .venv
 先用 `hello` 配对，再用 `session.open` 指定设备和录制要求，收到 `session.ready` 才启用游戏。发送端与服务各限制 256 个未决或排队项。事件 ID 在一局内唯一，协议请求 ID 在连接内唯一。重复请求只返回已有状态，重复码对应不同事件。每个有效请求经历 `marker.request → marker.accepted → marker.result`，或直接收到 `marker.rejected`。本地排队失败记录为 `local.rejected`，不进入网络。拒绝、失败、未决、缺源、会话中断均使整局核对失败。没有自动重发。
 
 结束时先停止输入和帧采样，依次结束 probe、episode 和 block，再记录结束锚点并发送 `session.close`。Bridge 按顺序结清、释放设备、归档录像后回复 `session.closed`。客户端收到终态后关闭连接。无 Bridge 的显式模拟行只代表 SDK 观测。LSL 和串口输出属于驱动层证据。
-
-## 文档维护
-
-以本仓库的 `ARCHITECTURE.md` 为主版本，根目录阅读版只调整跨仓库路径。更新前请合并两边的独立编辑。
-
-```powershell
-$text = Get-Content -LiteralPath ./ARCHITECTURE.md -Raw -Encoding utf8
-$text = $text.Replace('](../psygodot/', '](psygodot/').Replace('](../godotgames/', '](godotgames/')
-$text = $text.Replace('](README.md)', '](psyspec/README.md)').Replace('](contract.json)', '](psyspec/contract.json)')
-[System.IO.File]::WriteAllText((Join-Path (Split-Path -Parent $PWD.Path) 'ARCHITECTURE.md'), $text)
-```
