@@ -1,11 +1,12 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/marks/dark/psyspec.png">
-  <img align="right" src="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/marks/psyspec.png?v=2" width="96" height="96" alt="PsySpec">
-</picture>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/marks/dark/psyspec.png">
+    <img align="absmiddle" src="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/marks/psyspec.png?v=2" width="56" height="56" alt="">
+  </picture>
+  PsySpec
+</h1>
 
-# PsySpec
-
-[简体中文](README.zh-CN.md) · [PsyGames Lab](https://github.com/psygames-lab) · [Architecture](https://github.com/psygames-lab/.github/blob/main/profile/README.md#architecture) · [JSON Schema](contract.json) · [Marker rules](examples/marker_config.json) · [Review notes](REVIEW.md)
+[简体中文](README.zh-CN.md) · [Website](https://psygames-lab.github.io/) · [PsyGames Lab](https://github.com/psygames-lab) · [Architecture](https://github.com/psygames-lab/.github/blob/main/profile/README.md#architecture) · [JSON Schema](contract.json) · [Marker rules](examples/marker_config.json) · [Review notes](REVIEW.md)
 
 PsySpec defines file format `0.2.0` and WebSocket protocol `0.1`. The SDKs and Bridge run independently. Check the saved files after a session or run the same task in both engines to compare results.
 

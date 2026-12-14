@@ -1,11 +1,12 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/marks/dark/psyspec.png">
-  <img align="right" src="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/marks/psyspec.png?v=2" width="96" height="96" alt="PsySpec">
-</picture>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/marks/dark/psyspec.png">
+    <img align="absmiddle" src="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/marks/psyspec.png?v=2" width="56" height="56" alt="">
+  </picture>
+  PsySpec
+</h1>
 
-# PsySpec
-
-[English](README.md) · [PsyGames Lab](https://github.com/psygames-lab/.github/blob/main/profile/README.zh-CN.md)
+[English](README.md) · [官网](https://psygames-lab.github.io/) · [PsyGames Lab](https://github.com/psygames-lab/.github/blob/main/profile/README.zh-CN.md)
 
 [架构与模块边界](https://github.com/psygames-lab/.github/blob/main/profile/README.zh-CN.md#系统架构) · [JSON Schema](contract.json) · [示例码表](examples/marker_config.json) · [独立审查记录](REVIEW.md)
 
