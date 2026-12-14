@@ -1,3 +1,5 @@
+<img align="right" src="https://raw.githubusercontent.com/psygames-lab/.github/main/profile/assets/psyspec.png" width="96" height="96" alt="PsySpec">
+
 # PsySpec
 
 [简体中文](README.zh-CN.md) · [PsyGames Lab](https://github.com/psygames-lab) · [Architecture](https://github.com/psygames-lab/.github/blob/main/profile/README.md#architecture) · [JSON Schema](contract.json) · [Marker rules](examples/marker_config.json) · [Review notes](REVIEW.md)
