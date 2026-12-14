@@ -1,0 +1,8 @@
+{
+  "game_name": "target",
+  "catalog_id": "target.pilot",
+  "catalog_version": "1.0.0",
+  "rules": [
+    {"id":"hit","code":17,"match":{"event_type":"gameplay","event_tag":"response","payload.hit":true}}
+  ]
+}

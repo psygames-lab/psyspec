@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/message",
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": ["event_id","event_type","event_tag","timestamp_usec","session_elapsed_usec","payload"],
+      "properties": {
+        "event_id": {"type":"string","minLength":1},
+        "event_type": {"type":"string","minLength":1},
+        "event_tag": {"type":"string","minLength":1},
+        "timestamp_usec": {"type":"integer","minimum":0},
+        "session_elapsed_usec": {"type":"integer","minimum":0},
+        "payload": {"type":"object"},
+        "episode_id": {"type":"string","minLength":1},
+        "probe_id": {"type":"string","minLength":1},
+        "block_index": {"type":"integer","minimum":1}
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": ["session_id","game_name","study_id","participant_label","build_version","platform","time_origin_usec","wall_time_iso","schema_version","metadata","recording"],
+      "properties": {
+        "session_id": {"type":"string","minLength":1},
+        "game_name": {"type":"string","minLength":1},
+        "study_id": {"type":"string","minLength":1},
+        "participant_label": {"type":"string","minLength":1},
+        "build_version": {"type":"string","minLength":1},
+        "platform": {"type":"string","minLength":1},
+        "time_origin_usec": {"type":"integer","minimum":0},
+        "wall_time_iso": {"type":"string","minLength":1},
+        "schema_version": {"const":"0.2.0"},
+        "metadata": {
+          "type": "object",
+          "required": ["sdk","sdk_version","clock_id"],
+          "properties": {
+            "sdk": {"type":"string","minLength":1},
+            "sdk_version": {"type":"string","minLength":1},
+            "clock_id": {"type":"string","minLength":1},
+            "event_catalog": {
+              "type": "object",
+              "required": ["id","version"],
+              "properties": {
+                "id": {"type":"string","minLength":1},
+                "version": {"type":"string","minLength":1}
+              }
+            },
+            "equipment": {
+              "type": "object",
+              "required": ["driver","protocol","record","pulses"],
+              "properties": {
+                "driver": {
+                  "enum": ["mock","none","loop","serial","lsl"]
+                },
+                "protocol": {"const":"0.1"},
+                "pulses": {"type":"boolean"},
+                "record": {"type":"boolean"}
+              }
+            }
+          }
+        },
+        "recording": {
+          "type": "object",
+          "required": ["status","complete"],
+          "properties": {
+            "status": {
+              "enum": ["closed","recording"]
+            },
+            "complete": {"type":"boolean"},
+            "accepted_events": {"type":"integer","minimum":0},
+            "written_events": {"type":"integer","minimum":0},
+            "dropped_events": {"type":"integer","minimum":0},
+            "dropped_samples": {"type":"integer","minimum":0},
+            "write_error": {"type":"integer","minimum":0}
+          }
+        },
+        "transport": {
+          "type": "object",
+          "required": ["driver","status","counts","pending"],
+          "properties": {
+            "driver": {
+              "enum": ["mock","none","loop","serial","lsl"]
+            },
+            "status": {
+              "enum": ["closed","interrupted"]
+            },
+            "counts": {
+              "type": "object",
+              "required": ["sent","rejected","suppressed","failed","unknown"],
+              "properties": {
+                "sent": {"type":"integer","minimum":0},
+                "rejected": {"type":"integer","minimum":0},
+                "suppressed": {"type":"integer","minimum":0},
+                "failed": {"type":"integer","minimum":0},
+                "unknown": {"type":"integer","minimum":0}
+              }
+            },
+            "pending": {
+              "type": "array",
+              "items": {"type":"string","minLength":1}
+            }
+          }
+        }
+      }
+    },
+    "marker_config": {
+      "type": "object",
+      "required": ["game_name","catalog_id","catalog_version","rules"],
+      "properties": {
+        "game_name": {"type":"string","minLength":1},
+        "catalog_id": {"type":"string","minLength":1},
+        "catalog_version": {"type":"string","minLength":1},
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id","code","match"],
+            "properties": {
+              "id": {"type":"string","minLength":1},
+              "code": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 255
+              },
+              "match": {
+                "type": "object",
+                "required": ["event_type","event_tag"],
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^payload(\\.[^.]+)+$": {"type":["boolean","number","string"]}
+                },
+                "properties": {
+                  "event_type": {"type":"string","minLength":1},
+                  "event_tag": {"type":"string","minLength":1}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "clock_pair": {
+      "type": "object",
+      "required": ["session_id","clock_id","source_clock","t0_usec","t1_usec","t2_usec","t3_usec"],
+      "properties": {
+        "session_id": {"type":"string","minLength":1},
+        "clock_id": {"type":"string","minLength":1},
+        "source_clock": {"type":"string","minLength":1},
+        "t0_usec": {"type":"integer","minimum":0},
+        "t1_usec": {"type":"integer","minimum":0},
+        "t2_usec": {"type":"integer","minimum":0},
+        "t3_usec": {"type":"integer","minimum":0}
+      }
+    },
+    "bridge": {
+      "type": "object",
+      "required": ["session_id","v","clock_id","source_clock","driver","status","counts"],
+      "properties": {
+        "session_id": {"type":"string","minLength":1},
+        "v": {"const":"0.1"},
+        "clock_id": {"type":"string","minLength":1},
+        "source_clock": {"type":"string","minLength":1},
+        "driver": {
+          "enum": ["mock","none","loop","serial","lsl"]
+        },
+        "status": {
+          "enum": ["opening","active","closed","interrupted"]
+        },
+        "counts": {"type":"object"},
+        "obs": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "enum": ["recording","archived","failed"]
+            }
+          }
+        }
+      }
+    },
+    "marker": {
+      "type": "object",
+      "required": ["event_id","event_tag","code","clock_id","source_usec","requested_usec"],
+      "properties": {
+        "event_id": {"type":"string","minLength":1},
+        "event_tag": {"type":"string","minLength":1},
+        "code": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255
+        },
+        "clock_id": {"type":"string","minLength":1},
+        "source_usec": {"type":"integer","minimum":0},
+        "requested_usec": {"type":"integer","minimum":0}
+      }
+    },
+    "message": {
+      "type": "object",
+      "required": ["v","session_id","request_id","type","body"],
+      "properties": {
+        "v": {"const":"0.1"},
+        "session_id": {"type":"string","minLength":1},
+        "request_id": {"type":"string","minLength":1},
+        "type": {
+          "enum": ["hello","hello.ok","session.open","session.ready","clock.ping","clock.pong","marker.request","marker.accepted","marker.rejected","marker.result","session.close","session.closed","error"]
+        },
+        "body": {"type":"object"}
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "type": {"const":"hello"},
+            "body": {
+              "type": "object",
+              "required": ["clock_id","token","sdk","sdk_version"],
+              "properties": {
+                "clock_id": {"type":"string","minLength":1},
+                "token": {"type":"string","minLength":1},
+                "sdk": {"type":"string","minLength":1},
+                "sdk_version": {"type":"string","minLength":1}
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"hello.ok"},
+            "body": {
+              "type": "object",
+              "required": ["clock_id","driver","record"],
+              "properties": {
+                "clock_id": {"type":"string","minLength":1},
+                "driver": {
+                  "enum": ["mock","none","loop","serial","lsl"]
+                },
+                "record": {"type":"boolean"}
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"session.open"},
+            "body": {
+              "type": "object",
+              "required": ["driver","record"],
+              "properties": {
+                "driver": {
+                  "enum": ["mock","none","loop","serial","lsl"]
+                },
+                "record": {"type":"boolean"},
+                "catalog": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": ["id","version"],
+                      "properties": {
+                        "id": {"type":"string","minLength":1},
+                        "version": {"type":"string","minLength":1}
+                      }
+                    },
+                    {"type":"null"}
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"session.ready"},
+            "body": {"$ref":"#/$defs/bridge"}
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"clock.ping"},
+            "body": {
+              "type": "object",
+              "required": ["t0_usec"],
+              "properties": {
+                "t0_usec": {"type":"integer","minimum":0}
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"clock.pong"},
+            "body": {
+              "type": "object",
+              "required": ["t0_usec","t1_usec","t2_usec","clock_id"],
+              "properties": {
+                "t0_usec": {"type":"integer","minimum":0},
+                "t1_usec": {"type":"integer","minimum":0},
+                "t2_usec": {"type":"integer","minimum":0},
+                "clock_id": {"type":"string","minLength":1}
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"marker.request"},
+            "body": {"$ref":"#/$defs/marker"}
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"marker.accepted"},
+            "body": {
+              "type": "object",
+              "required": ["clock_id","received_usec"],
+              "properties": {
+                "clock_id": {"type":"string","minLength":1},
+                "received_usec": {"type":"integer","minimum":0}
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"marker.rejected"},
+            "body": {
+              "type": "object",
+              "required": ["clock_id","received_usec","reason"],
+              "properties": {
+                "clock_id": {"type":"string","minLength":1},
+                "received_usec": {"type":"integer","minimum":0},
+                "reason": {"type":"string","minLength":1}
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"marker.result"},
+            "body": {
+              "type": "object",
+              "required": ["clock_id","driver","status"],
+              "properties": {
+                "clock_id": {"type":"string","minLength":1},
+                "driver": {
+                  "enum": ["mock","none","loop","serial","lsl"]
+                },
+                "status": {
+                  "enum": ["driver_returned","failed","simulated","cancelled"]
+                },
+                "reason": {"type":"string","minLength":1},
+                "send_started_usec": {"type":"integer","minimum":0},
+                "send_returned_usec": {"type":"integer","minimum":0},
+                "lsl_seconds": {"type":"number"}
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"session.close"},
+            "body": {
+              "type": "object",
+              "required": ["counts"],
+              "properties": {
+                "counts": {"type":"object"}
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"session.closed"},
+            "body": {"$ref":"#/$defs/bridge"}
+          }
+        },
+        {
+          "properties": {
+            "type": {"const":"error"},
+            "body": {
+              "type": "object",
+              "required": ["reason"],
+              "properties": {
+                "reason": {"type":"string","minLength":1}
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
