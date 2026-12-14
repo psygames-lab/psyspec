@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.2.0",
+  "session_id": "replay_demo",
+  "game_name": "move_x",
+  "study_id": "replay_example",
+  "participant_label": "synthetic",
+  "build_version": "fixture-1",
+  "platform": "synthetic",
+  "time_origin_usec": 1000000,
+  "wall_time_iso": "2026-01-01T00:00:00Z",
+  "metadata": {
+    "sdk": "psyspec-example",
+    "sdk_version": "draft-1",
+    "clock_id": "synthetic",
+    "replay": {
+      "version": "draft-1",
+      "state_schema": "move_x/1",
+      "input_map": "move_x/1",
+      "step_usec": 10000,
+      "initial_state": {
+        "x": 0
+      },
+      "seed": 0
+    }
+  },
+  "recording": {
+    "status": "closed",
+    "complete": true,
+    "accepted_events": 15,
+    "written_events": 15,
+    "dropped_events": 0,
+    "dropped_samples": 0,
+    "write_error": 0
+  }
+}

@@ -217,7 +217,15 @@
                 "clock_id": {"type":"string","minLength":1},
                 "token": {"type":"string","minLength":1},
                 "sdk": {"type":"string","minLength":1},
-                "sdk_version": {"type":"string","minLength":1}
+                "sdk_version": {"type":"string","minLength":1},
+                "check": {
+                  "type":"object",
+                  "required":["driver","record"],
+                  "properties":{
+                    "driver":{"enum":["mock","none","loop","serial","lsl"]},
+                    "record":{"type":"boolean"}
+                  }
+                }
               }
             }
           }
@@ -233,7 +241,8 @@
                 "driver": {
                   "enum": ["mock","none","loop","serial","lsl"]
                 },
-                "record": {"type":"boolean"}
+                "record": {"type":"boolean"},
+                "check": {"enum":["ready","driver_mismatch","serial_missing","driver_unavailable","obs_disabled","obs_dependency_missing","obs_unreachable","obs_unavailable","obs_busy"]}
               }
             }
           }

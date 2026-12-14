@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "anchors": {
+    "start": 241,
+    "end": 242,
+    "check": 243
+  },
+  "common_rules": [
+    {
+      "id": "round_start",
+      "match": {
+        "event_type": "gameplay",
+        "event_tag": "round_start"
+      },
+      "code": 10
+    },
+    {
+      "id": "pause",
+      "match": {
+        "event_type": "gameplay",
+        "event_tag": "pause"
+      },
+      "code": 11
+    },
+    {
+      "id": "resume",
+      "match": {
+        "event_type": "gameplay",
+        "event_tag": "resume"
+      },
+      "code": 12
+    }
+  ],
+  "scenarios": [
+    {
+      "split": false,
+      "tags": [
+        "round_start",
+        "pause",
+        "resume"
+      ]
+    },
+    {
+      "split": true,
+      "tags": [
+        "block_start",
+        "round_start",
+        "block_end",
+        "break_start",
+        "pause",
+        "break_end",
+        "block_start",
+        "resume",
+        "block_end"
+      ]
+    }
+  ],
+  "mock_codes": [
+    241,
+    10,
+    11,
+    12,
+    242
+  ],
+  "invalid_round_codes": [
+    0,
+    11,
+    241,
+    242,
+    243,
+    256,
+    1.5
+  ]
+}

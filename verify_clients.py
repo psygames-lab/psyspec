@@ -1,5 +1,6 @@
 """Run the same task against a local Bridge with Godot 4 and Chromium."""
 import argparse
+import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from concurrent.futures import ThreadPoolExecutor
@@ -49,6 +50,76 @@ def receive_lsl(folder):
     return captured
 
 
+def verify_study(args, folder, origin, port, env):
+    fixture = RULES.with_name("study_tools.json")
+    spec = json.loads(fixture.read_text(encoding="utf8"))
+    result = subprocess.run([args.godot, "--headless", "--path", str(ROOT / "psygodot"),
+                             "--script", "tests/runtime/test_study.gd", "--", str(fixture),
+                             str(folder), str(port)], env=env, timeout=30, check=True,
+                            capture_output=True, text=True, encoding="utf8")
+    require("SCRIPT ERROR" not in result.stderr and "failures: 0" in result.stdout,
+            result.stderr + result.stdout)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel=args.channel, headless=True)
+        page = browser.new_page()
+        page.set_default_timeout(6000)
+        page.goto(origin + "/example/study.html")
+        page.click("#play")
+        page.click("#stop")
+        page.click("#tools")
+        page.fill("[name=subject]", "A")
+        require(page.is_checked("[name=enabled]") and page.is_hidden("[name=token]"), "Sub ID opt-in")
+        page.check("[name=blocks]")
+        page.select_option("[name=driver]", "mock")
+        page.fill("[name=port]", str(port))
+        page.fill("[name=token]", env["PSY_TOKEN"])
+        page.check("[name=record]")
+        page.click("[name=check]")
+        page.locator("#settings [role=status]", has_text="--obs").wait_for()
+        require(page.is_checked("[name=record]"), "Silently dropped video request")
+        page.uncheck("[name=record]")
+        page.click("[name=check]")
+        page.locator("#settings [role=status]", has_text="Mock · no hardware").wait_for()
+        require(not list(folder.glob("test_web_*")), "Readiness check opened a session")
+        page.get_by_text("Event markers", exact=True).click()
+        page.fill("[name=code]", "88")
+        page.click("[name=send]")
+        page.get_by_text("Mock · simulated code 88. No hardware output.").wait_for()
+        page.click("[name=done]")
+        page.get_by_text("Study Tools · LOG + MOCK").wait_for()
+        require(not list(folder.glob("web_*")), "Done started recording")
+        page.click("#play")
+        page.click("#pause")
+        page.click("#pause")
+        page.click("#stop")
+        page.click("#tools")
+        page.get_by_text("Sessions", exact=True).click()
+        page.locator("[data-history] summary").click()
+        page.locator("[data-history] button").first.wait_for()
+        sid, = folder.glob("web_*")
+        for button in page.locator("[data-history] button").all():
+            with page.expect_download() as download:
+                button.click()
+            artifact = download.value
+            artifact.save_as(sid / artifact.suggested_filename)
+        browser.close()
+    sessions = list(folder.glob("*/*_session_manifest.json"))
+    require(len(sessions) == 2, "Expected one run per SDK")
+    for manifest in sessions:
+        directory = manifest.parent
+        catalog = read(directory / "marker_config.json", "marker_config")
+        require(catalog["rules"][:3] == spec["common_rules"], "Unexpected common rules")
+        summary = check(directory, rules=catalog)
+        print(summary)
+        require(summary["codes"] == spec["mock_codes"], "Unexpected codes")
+        events = rows(next(directory.glob("*_raw_events.jsonl")), "event")
+        tags = [r["event_tag"] for r in events if r["event_type"] in ("gameplay", "block")]
+        require(tags == spec["scenarios"][1]["tags"], "Unexpected study transitions")
+        for path in directory.iterdir():
+            if path.suffix in (".json", ".jsonl"):
+                require(env["PSY_TOKEN"] not in path.read_text(encoding="utf8"), "Credential in output")
+
+
 def run(args, folder, http):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -63,6 +134,8 @@ def run(args, folder, http):
     try:
         received = pool.submit(receive_lsl, folder) if args.driver == "lsl" else None
         require(service.stdout.readline().startswith(b"ws://"), "Bridge did not start")
+        if args.study_tools:
+            return verify_study(args, folder, origin, port, env)
         godot = subprocess.run([args.godot, "--headless", "--path", str(ROOT / "psygodot"),
                                 "--script", "tests/runtime/test_lab.gd", "--", str(RULES),
                                 str(folder), str(port), args.driver], env=env, timeout=30,
@@ -128,7 +201,10 @@ if __name__ == "__main__":
     parser.add_argument("--channel", default="chrome", help="Playwright browser channel")
     parser.add_argument("--driver", choices=["mock", "loop", "lsl"], default="mock")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--study-tools", action="store_true", help="Check Study Tools with Mock")
     options = parser.parse_args()
+    if options.study_tools and options.driver != "mock":
+        parser.error("--study-tools requires --driver mock")
     server = ThreadingHTTPServer(("127.0.0.1", 0),
                                  partial(SimpleHTTPRequestHandler, directory=ROOT / "psyweb"))
     Thread(target=server.serve_forever, daemon=True).start()

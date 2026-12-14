@@ -51,6 +51,32 @@ def rule_for(rules, event):
     return matches[0]
 
 
+def check_replay(profile, events):
+    step = profile.get("step_usec")
+    require(type(step) in (int, float) and 0 < step < float("inf") and
+            isinstance(profile.get("initial_state"), dict) and profile.get("seed") is not None and
+            all(isinstance(profile.get(k), str) and profile[k] for k in ("state_schema", "input_map")),
+            "Invalid draft-1 replay metadata")
+    tick = 0
+    pending = False
+    initial = False
+    for row in events:
+        tag, data = row["event_tag"], row["payload"]
+        if tag == "input_step":
+            tick += 1
+            require(not pending and row["event_type"] == "input" and type(data.get("tick")) is int
+                    and data["tick"] == tick and isinstance(data.get("actions"), list),
+                    f"Invalid input step at tick {tick}")
+            pending = True
+        elif tag == "frame_sample":
+            require((pending or (tick == 0 and not initial)) and row["event_type"] == "frame"
+                    and type(data.get("tick")) is int and data["tick"] == tick,
+                    f"Invalid state at tick {tick}")
+            pending = False
+            initial = True
+    require(tick and not pending, "Missing simulation steps or samples")
+
+
 def check(directory, bridge=None, rules=None):
     manifests = list(directory.glob("*_session_manifest.json"))
     require(len(manifests) == 1, "Select one SDK session folder")
@@ -105,6 +131,9 @@ def check(directory, bridge=None, rules=None):
             not any(recording[k] for k in ["write_error", "dropped_events", "dropped_samples"]),
             "Recording statistics mismatch")
     meta = manifest["metadata"]
+    profile = meta.get("replay")
+    if isinstance(profile, dict) and profile.get("version") == "draft-1":
+        check_replay(profile, events.values())
     if rules:
         require(rules["game_name"] == manifest["game_name"] and meta["event_catalog"] == {
             "id": rules["catalog_id"], "version": rules["catalog_version"]}, "Wrong catalog")

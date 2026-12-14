@@ -1,0 +1,15 @@
+{"event_id":"e1","event_type":"session","event_tag":"session_start","timestamp_usec":1000000,"session_elapsed_usec":0,"payload":{}}
+{"event_id":"e2","event_type":"frame","event_tag":"frame_sample","timestamp_usec":1000000,"session_elapsed_usec":0,"payload":{"tick":0,"x":0}}
+{"event_id":"e3","event_type":"input","event_tag":"input_raw","timestamp_usec":1003000,"session_elapsed_usec":3000,"payload":{"device":"keyboard:0","control":"KeyD","value":1}}
+{"event_id":"e4","event_type":"input","event_tag":"input_step","timestamp_usec":1010000,"session_elapsed_usec":10000,"payload":{"tick":1,"actions":[{"action":"move_x","value":1}]}}
+{"event_id":"e5","event_type":"frame","event_tag":"frame_sample","timestamp_usec":1010000,"session_elapsed_usec":10000,"payload":{"tick":1,"x":1}}
+{"event_id":"e6","event_type":"input","event_tag":"input_raw","timestamp_usec":1012000,"session_elapsed_usec":12000,"payload":{"device":"keyboard:0","control":"KeyD","value":0}}
+{"event_id":"e7","event_type":"input","event_tag":"input_raw","timestamp_usec":1012000,"session_elapsed_usec":12000,"payload":{"device":"gamepad:0","control":"left_x","value":0.5}}
+{"event_id":"e8","event_type":"input","event_tag":"input_raw","timestamp_usec":1012500,"session_elapsed_usec":12500,"payload":{"device":"gamepad:0","control":"south","value":1}}
+{"event_id":"e9","event_type":"input","event_tag":"input_raw","timestamp_usec":1014500,"session_elapsed_usec":14500,"payload":{"device":"gamepad:0","control":"south","value":0}}
+{"event_id":"e10","event_type":"input","event_tag":"input_step","timestamp_usec":1020000,"session_elapsed_usec":20000,"payload":{"tick":2,"actions":[{"action":"move_x","value":0.5}]}}
+{"event_id":"e11","event_type":"frame","event_tag":"frame_sample","timestamp_usec":1020000,"session_elapsed_usec":20000,"payload":{"tick":2,"x":1.5}}
+{"event_id":"e12","event_type":"session","event_tag":"blur","timestamp_usec":1023000,"session_elapsed_usec":23000,"payload":{}}
+{"event_id":"e13","event_type":"input","event_tag":"input_step","timestamp_usec":1030000,"session_elapsed_usec":30000,"payload":{"tick":3,"actions":[{"action":"move_x","value":0}]}}
+{"event_id":"e14","event_type":"frame","event_tag":"frame_sample","timestamp_usec":1030000,"session_elapsed_usec":30000,"payload":{"tick":3,"x":1.5}}
+{"event_id":"e15","event_type":"session","event_tag":"session_end","timestamp_usec":1031000,"session_elapsed_usec":31000,"payload":{"reason":"completed"}}

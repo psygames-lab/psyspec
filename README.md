@@ -10,6 +10,10 @@
 
 PsySpec defines file format `0.2.0` and WebSocket protocol `0.1`. The SDKs and Bridge run independently. Check the saved files after a session or run the same task in both engines to compare results.
 
+[Study Tools](STUDY_TOOLS.md) defines the design rules, shared event semantics and [new game checklist](STUDY_TOOLS.md#new-game-checklist). The [shared examples](examples/study_tools.json) cover opt-in marker rules, conflicts and pause behavior.
+
+[State and input replay](REPLAY.md) describes the optional replay data and the shared SDK example.
+
 ## Check a session
 
 1. Run the [PsyWeb demo](https://github.com/psygames-lab/psyweb#try-the-demo) or [Godot example](https://github.com/psygames-lab/psygodot#record-a-session). For behavioral data alone, skip pairing.
@@ -54,6 +58,8 @@ python -m venv .venv
 
 Use a fresh output directory or omit `--output` for temporary files. The verifier runs a local service and web server on temporary ports, then drives Godot and Chrome through the same blocks, probes and responses. It compares event order, non-time fields, source references and marker logs. Expect 18 events and `241, 17, 17, 243, 242` in each run.
 
+For Study Tools, run `python verify_clients.py --study-tools` in that environment. This separate Mock test drives the Godot controller and the browser panel, downloads the browser session, checks both mappings and expects 13 events with codes `241, 10, 11, 12, 242`. Test marker 88 stays in its own Bridge session.
+
 Use `--driver loop` for a serial software loop or `--driver lsl` to compare the five markers against a separate LSL receiver.
 
 ## Protocol
@@ -71,6 +77,8 @@ Use `--driver loop` for a serial software loop or `--driver lsl` to compare the 
 ### Session lifecycle
 
 [Device session diagram](https://github.com/psygames-lab/psybridge#how-a-session-works)
+
+For a readiness check, include an optional `check` object in the authenticated `hello` body, for example `{"driver":"mock","record":true}`. The optional `hello.ok.body.check` reports `ready` or a device error. A missing result means readiness is unknown. This check sends no markers, starts no recording and creates no session. LSL consumer checks still happen during session opening.
 
 1. Pair with `hello`, request a driver and recording options with `session.open`, then wait for `session.ready` before presenting the task. The client uses `clock.ping` and `clock.pong` to collect clock observations.
 2. Identify events within the session and requests within the connection. Different events may share a code. Repeating a marker request with identical content and ID returns its existing status.

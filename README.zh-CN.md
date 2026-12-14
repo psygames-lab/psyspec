@@ -12,6 +12,10 @@
 
 文件格式 `0.2.0`，通信协议 `0.1`。PsySpec 提供契约和离线核对命令。两个 SDK 和设备服务在运行时各自独立，验证工具在会话结束后读取文件。
 
+[Study Tools 设计指南](STUDY_TOOLS.md) 说明跨游戏交互原则、SDK 职责和共用事件定义。新增游戏可直接使用[接入与验收清单](STUDY_TOOLS.md#new-game-checklist)。指南中的通用控制器和可选界面仍处于设计阶段。
+
+[状态与输入回放规范](REPLAY.md) 定义可选的状态记录、输入可视化和输入模拟。两套 SDK 使用[同一份样例](examples/replay/)核对时间、按键、手柄和模拟结果。旧会话可按已有数据回放，没有逐步指令时不能保证重新模拟。
+
 ## 第一次使用
 
 1. **只采行为**　打开 [PsyGodot](https://github.com/psygames-lab/psygodot/blob/main/README.zh-CN.md) 的 Node 示例，或运行 [PsyWeb](https://github.com/psygames-lab/psyweb/blob/main/README.zh-CN.md) 的本地网页。Web 示例不需要 npm。纯行为任务直接跳至第 3 步保存数据，无需配对。
