@@ -71,6 +71,8 @@ def verify_study(args, folder, origin, port, env):
         require(page.is_checked("[name=enabled]") and page.is_hidden("[name=token]"), "Sub ID opt-in")
         page.check("[name=blocks]")
         page.select_option("[name=driver]", "mock")
+        page.get_by_text("Advanced", exact=True).click()
+        page.check("[name=external]")
         page.fill("[name=port]", str(port))
         page.fill("[name=token]", env["PSY_TOKEN"])
         page.check("[name=record]")

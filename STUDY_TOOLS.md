@@ -44,7 +44,13 @@ A default view groups work into **Study** (ID, capture modes, blocks and readine
 5. **Start from play.** The game's normal start action opens one enabled session. Confirm requested outputs before the first measured action. Show a visible log or recording indicator and an accessible stop action. Allow cancellation during preparation. A new life, level or pause need not start a new session.
 6. **Finish visibly.** On stop, finalize once and return to the game menu. Report the log, video and device results separately. Mark interrupted or incomplete data. List sessions by Sub ID, local time, mode and outcome. Offer files or export and only the [replay capabilities](REPLAY.md) supported by that recording. Playback must never emit live markers or write a new participant session.
 
-On desktop, a game can start a private local PsyBridge with temporary credentials. Stop only a service the game owns. Reserve Advanced for an operator-managed service. In a browser, connect to an authorized running Bridge or a companion launcher. Ordinary web pages cannot start a local Python process directly. Keep behavior-only capture independent on both platforms.
+Windows games first discover PsyBridge Desktop and otherwise start a private local service. Stop only a service the game owns. Browser games try the loopback listener and offer a user-initiated `psybridge://start` link when it is unavailable. Desktop asks the operator to trust the precise browser origin. Reserve Advanced for a manually configured service. Behavior-only capture works independently.
+
+### Desktop handshake
+
+The existing v0.1 `hello` carries `driver` and optional window information. A PsyWeb Desktop request sets `desktop: true` and omits the token. The service checks the WebSocket Origin and loopback Host, remembers approved origins and disconnects revoked clients. A native client reads the port and ephemeral token from `%LOCALAPPDATA%/PsyBridge/desktop.json`. Only authenticated native clients may specify `game` and a game-owned `output` folder. Keep connection credentials out of exported data.
+
+For automatic video, PsyWeb tags the visible window title with `PsyWeb-<UUID>` and sends the tag in `window`. PsyGodot supplies a native window handle. A headless probe checks only OBS availability. Validate the target again at session open, refuse ambiguous or missing targets and restore the previous scene when done. Only a manually configured external service uses its existing OBS scene.
 
 ## Common events and marker codes
 
