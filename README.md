@@ -14,6 +14,12 @@ PsySpec defines file format `0.2.0` and WebSocket protocol `0.1`. The SDKs and B
 
 [State and input replay](REPLAY.md) describes the optional replay data and the shared SDK example.
 
+## Session filenames
+
+Use a pseudonymous Sub ID only. New SDKs use a shared stem such as `gd_sub-S012_pacman_20261215-143020_a081bc267e` or `web_sub-S012_nova_dash_20261215-143020_1c71240a93`. The stem contains the platform, participant code, game, local start time and a random suffix. Safe filename components retain letters, numbers, underscores and hyphens. The display code is limited to 20 characters and the game to 18. Use the full manifest values and timestamps for analysis.
+
+The stem is the session ID and names the directory, raw event log, manifest, browser ZIP and Bridge movie (`<session_id>_gameplay.<extension>`). Keep fixed names for the marker catalog, receipts and clock pairs inside each run. Older IDs and videos remain valid. Read the movie from `bridge.json` → `obs.video`. Update PsyBridge before using readable IDs with LSL. New Bridge releases advertise a random `lsl_source_id` and older ones advertise the session ID.
+
 ## Check a session
 
 1. Run the [PsyWeb demo](https://github.com/psygames-lab/psyweb#try-the-demo) or [Godot example](https://github.com/psygames-lab/psygodot#record-a-session). For behavioral data alone, skip pairing.

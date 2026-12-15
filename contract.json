@@ -67,6 +67,7 @@
               "enum": ["closed","recording"]
             },
             "complete": {"type":"boolean"},
+            "end_reason": {"type":"string"},
             "accepted_events": {"type":"integer","minimum":0},
             "written_events": {"type":"integer","minimum":0},
             "dropped_events": {"type":"integer","minimum":0},
@@ -167,6 +168,7 @@
           "enum": ["opening","active","closed","interrupted"]
         },
         "counts": {"type":"object"},
+        "lsl_source_id": {"type":"string","minLength":1},
         "obs": {
           "type": "object",
           "required": ["status"],
